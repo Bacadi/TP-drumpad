@@ -60,3 +60,6 @@ function beatBox() {
 }
 
 document.getElementById('sim-10').addEventListener('click', beatBox);
+
+
+
