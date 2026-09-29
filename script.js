@@ -1,5 +1,6 @@
 function playSound(keyCode) {
     let audio = document.querySelector('audio[data-key="' + keyCode + '"]')
+    audio.currentTime = 0;
     audio.play()
     let key = document.querySelector('div[data-key="' + keyCode + '"]')
     key.classList.add("playing")
@@ -61,5 +62,54 @@ function beatBox() {
 
 document.getElementById('sim-10').addEventListener('click', beatBox);
 
+let recording = false;
+let timer = 0;
+let record = [];
+
+function onKeyDown(e){
+    record.push({ keyCode: e.keyCode, time: Date.now() - timer});
+    timer = Date.now();
+    console.log(record);
+}
+
+
+document.getElementById('record').addEventListener('click', ()=> {
+    recording = !recording
+    document.getElementById('record').textContent = recording ? "Stop Record" : "Record Beat";
+    
+    if(recording) {
+        record = [];
+        timer = Date.now();
+        window.addEventListener('keydown', onKeyDown);
+    } else {
+        window.removeEventListener('keydown', onKeyDown);
+    }
+});
+
+document.getElementById('play').addEventListener('click', ()=> {
+    const simulateKey = (keyCode) => {
+        const event = new KeyboardEvent('keydown', {
+            keyCode,
+            bubbles: true,
+        });
+        document.dispatchEvent(event);
+    }
+
+    const playBeat = (keyCode, delay) => {
+        return new Promise((resolve) => {
+            setTimeout(() => {
+                simulateKey(keyCode);
+                resolve();
+            }, delay)
+        })
+    }
+
+    async function beat() {
+        for (const press of record){
+            await playBeat(press.keyCode, press.time);
+        }
+    }
+    return beat();
+})
 
 
